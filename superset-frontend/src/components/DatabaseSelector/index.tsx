@@ -26,7 +26,7 @@ import {
 } from 'react';
 import { t } from '@apache-superset/core/translation';
 import { SupersetClient, SupersetError } from '@superset-ui/core';
-import { styled } from '@apache-superset/core/theme';
+import { styled, type SupersetTheme } from '@apache-superset/core/theme';
 import rison from 'rison';
 import RefreshLabel from '@superset-ui/core/components/RefreshLabel';
 import { useToasts } from 'src/components/MessageToasts/withToasts';
@@ -137,13 +137,6 @@ const LabelStyle = styled.div`
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-`;
-
-const SelectButton = styled(Button, {
-  shouldForwardProp: prop => prop !== '$empty',
-})<{ $empty: boolean }>`
-  color: ${({ theme, $empty }) =>
-    $empty ? theme.colorTextPlaceholder : theme.colorTextBase};
 `;
 
 export const SelectLabel = ({
@@ -408,14 +401,18 @@ export function DatabaseSelector({
       return (
         <>
           {sqlLabModeConfig.icon}
-          <SelectButton
+          <Button
             buttonStyle="tertiary"
             disabled={sqlLabModeConfig.disabled}
             loading={sqlLabModeConfig.loading}
-            $empty={!sqlLabModeConfig.displayValue}
+            css={(theme: SupersetTheme) => ({
+              color: !sqlLabModeConfig.displayValue
+                ? theme.colorTextPlaceholder
+                : theme.colorTextBase,
+            })}
           >
             {displayValue}
-          </SelectButton>
+          </Button>
         </>
       );
     }
